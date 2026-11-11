@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>crate - Terminal Music Player</title>
+    <link rel="stylesheet" href="../../assets/css/styles.css">
+</head>
+<body>
+
+    <header>
+        <h1>crate</h1>
+        <p>A terminal music player written in C++</p>
+        <nav>
+            <a href="../../index.html">Home</a>
+            <a href="../projects.html">Projects</a>
+            <a href="https://github.com/gkerr708/crate" target="_blank">GitHub</a>
+        </nav>
+    </header>
+
+    <div class="container">
+        <div class="note">
+            <p>Written using <a href="https://claude.ai" target="_blank">Claude</a>.</p>
+        </div>
+
+        <h2>Overview</h2>
+        <p>
+            <b>crate</b> is a keyboard-driven music player that runs in the terminal. It browses your library by artist, album and playlist, plays through <code>mpv</code>, and can download new music with <code>yt-dlp</code>. It runs on Linux desktops and on Android through Termux.
+        </p>
+
+        <h2>Features</h2>
+        <ul>
+            <li><b>Library browsing</b> in panes for artists, albums and songs, with playlists, a play queue and shuffle.</li>
+            <li><b>Downloads</b>: paste a link and crate fetches the audio with <code>yt-dlp</code> and <code>ffmpeg</code>.</li>
+            <li><b>Spectrum visualizer</b> that records what's playing through PulseAudio/PipeWire and draws its frequency spectrum (FFT) live.</li>
+            <li><b>Long-form audio</b>: remembers your place in podcasts and audiobooks, with adjustable playback speed per artist.</li>
+            <li><b>Media keys</b> through MPRIS, so the keyboard's play/pause key controls it.</li>
+            <li><b>Touch support</b> on phones: tap to play, swipe to scroll, double-tap to go back.</li>
+        </ul>
+
+        <h2>Built with</h2>
+        <ul>
+            <li>C++ and CMake</li>
+            <li><a href="https://github.com/ArthurSonzogni/FTXUI" target="_blank">FTXUI</a> for the terminal interface</li>
+            <li><code>mpv</code> for playback and TagLib for reading metadata</li>
+        </ul>
+
+        <h2>Build</h2>
+        <pre><code>cmake -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j</code></pre>
+    </div>
+
+    <footer>
+        <p>© 2025 Gavin Kerr</p>
+    </footer>
+
+</body>
+</html>

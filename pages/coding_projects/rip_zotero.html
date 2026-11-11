@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>rz (rip zotero) - Terminal Reference Manager</title>
+    <link rel="stylesheet" href="../../assets/css/styles.css">
+</head>
+<body>
+
+    <header>
+        <h1>rz (rip zotero)</h1>
+        <p>A fast, keyboard-driven terminal app for your Zotero library</p>
+        <nav>
+            <a href="../../index.html">Home</a>
+            <a href="../projects.html">Projects</a>
+            <a href="https://github.com/gkerr708/rz" target="_blank">GitHub</a>
+        </nav>
+    </header>
+
+    <div class="container">
+        <div class="note">
+            <p>Written using <a href="https://claude.ai" target="_blank">Claude</a>.</p>
+        </div>
+
+        <h2>Overview</h2>
+        <p>
+            Zotero keeps everything (papers, authors, tags, collections) in a SQLite database. <b>rz</b> imports that library and gives you a terminal UI to search, filter, tag and open your papers, without running the Zotero desktop app. It never changes your original Zotero library.
+        </p>
+
+        <h2>Features</h2>
+        <ul>
+            <li><b>Instant search</b> across your whole library, with vim-style navigation.</li>
+            <li><b>Tags and projects</b>: tag papers and group them into projects, then stack filters to narrow things down.</li>
+            <li><b>Authors view</b>: browse by author, see each author's co-authors, and keep notes on research groups.</li>
+            <li><b>Reading queue</b>: star the papers you want to read next.</li>
+            <li><b>BibTeX</b>: add papers from BibTeX, copy one entry, or export a filtered view to a <code>.bib</code> file.</li>
+            <li><b>Sharing</b>: collect papers from several searches and export them as neatly renamed PDFs plus a <code>references.bib</code>, optionally zipped for email.</li>
+            <li><b>Open PDFs</b> in zathura with a single key.</li>
+        </ul>
+
+        <h2>Getting started</h2>
+        <pre><code>git clone https://github.com/gkerr708/rz.git
+cd rz
+cmake -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j
+
+rz migrate    # one-time import of ~/Zotero
+rz            # open your library</code></pre>
+
+        <h2>Built with</h2>
+        <ul>
+            <li>C++ and CMake</li>
+            <li>SQLite</li>
+            <li><a href="https://github.com/ArthurSonzogni/FTXUI" target="_blank">FTXUI</a> for the terminal interface and <a href="https://github.com/marzer/tomlplusplus" target="_blank">toml++</a> for configuration</li>
+        </ul>
+    </div>
+
+    <footer>
+        <p>© 2025 Gavin Kerr</p>
+    </footer>
+
+</body>
+</html>

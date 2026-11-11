@@ -5,64 +5,140 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>D2DraftNet - Dota 2 Draft Prediction</title>
     <link rel="stylesheet" href="../../assets/css/styles.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+        onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '\\(', right: '\\)', display: false}]});"></script>
 </head>
 <body>
 
     <header>
         <h1>D2DraftNet</h1>
-        <p>A Deep Learning Model for Predicting Dota 2 Match Outcomes</p>
+        <p>How much does the hero draft alone tell you about who wins a Dota 2 game?</p>
         <nav>
-            <a href="../../index.html">Home</a> |
+            <a href="../../index.html">Home</a>
             <a href="../projects.html">Projects</a>
         </nav>
     </header>
 
     <div class="container">
-        <h2>Project Overview</h2>
+        <h2>The problem</h2>
         <p>
-            <b>D2DraftNet</b> is a machine learning model designed to predict the outcome of Dota 2 matches based on hero drafts. The model utilizes <b>embeddings</b> to transform a hero draft into a vector representation in an abstract embedding space, which is then processed by a deep neural network (DNN) for training and inference.
+            Before a Dota 2 game, two teams of five take turns picking heroes from a pool of about 127. No hero can be picked twice, and the resulting ten-hero line-up is the <b>draft</b>. D2DraftNet takes only the draft and returns the probability that one team wins. It knows nothing about the teams, the players or their form.
+        </p>
+        <p>
+            The difficulty is combinatorial. There are about \(3\times10^{16}\) possible drafts. The ~123,000 recorded professional games cover about one in \(10^{11}\) of them, so nearly every draft in a new game has never been seen before. The model has to learn structure that is shared across drafts. Each effect is also weak, because most of a game's outcome is decided by things the draft can't see.
         </p>
 
-        <h2>How It Works</h2>
+        <h2>Encoding a draft</h2>
+        <p>
+            Let \(n\) be the number of heroes. Each team's picks form a 0/1 vector, \(\mathbf{a}, \mathbf{b} \in \{0,1\}^n\), each with five ones. The draft is their difference,
+        </p>
+        <div class="math">
+            $$\mathbf{x} = \mathbf{a} - \mathbf{b} \in \{-1, 0, +1\}^n,$$
+        </div>
+        <p>
+            with \(+1\) for team A's heroes and \(-1\) for team B's.
+        </p>
+
+        <h2>The model</h2>
+        <p>The model computes a score \(s\) and turns it into a probability with the logistic function:</p>
+        <div class="math">
+            $$s(\mathbf{a}, \mathbf{b}) = \underbrace{\mathbf{w}^\top \mathbf{x}}_{\text{hero strength}} \;+\; \underbrace{\mathbf{a}^\top \left( T E^\top - E T^\top \right) \mathbf{b}}_{\text{matchups}}, \qquad P(\text{A wins}) = \sigma(s) = \frac{1}{1 + e^{-s}}$$
+        </div>
+
+        <h3>Hero strength</h3>
+        <p>
+            Each hero \(i\) has a scalar weight \(w_i\). Team A's heroes add their weights and team B's subtract theirs. On its own this term is ordinary logistic regression.
+        </p>
+
+        <h3>Matchups</h3>
+        <p>
+            There are about 8,000 hero pairs, each seen only a few hundred times, which is far too few to learn every pair separately. Instead, each hero gets two small vectors in \(\mathbb{R}^k\):
+        </p>
         <ul>
-			<li>The draft of each team (Radiant & Dire) is represented as a binary vector.</li>
-			<li>This vector is passed through an <b>embedding layer</b>, which maps each hero pick to a 
-			low-dimensional numerical representation. </li> 
-			<li>A <b>Deep Neural Network (DNN)</b> processes this embedding, learning complex interactions 
-				between hero picks.</li>  
-			<li>The model outputs a win probability for the Radiant team.</li>
+            <li>a <b>threat</b> vector \(\mathbf{t}_i\): how hero \(i\) pressures opponents, and</li>
+            <li>an <b>exposure</b> vector \(\mathbf{e}_i\): how vulnerable hero \(i\) is to that pressure.</li>
         </ul>
-
-		<h2>Data Acquisition</h2>
         <p>
-			The data acquisition process involves scraping match data from the <b>OpenDota</b> API. 
-			Use the pub data api call (forget the name but if you look through the options it should be obvious.
+            These are the rows of \(T, E \in \mathbb{R}^{n \times k}\). The advantage of hero \(i\) over an opposing hero \(j\) is
+        </p>
+        <div class="math">
+            $$M_{ij} = \mathbf{t}_i \cdot \mathbf{e}_j \;-\; \mathbf{t}_j \cdot \mathbf{e}_i, \qquad M = T E^\top - E T^\top,$$
+        </div>
+        <p>
+            and the matchup term sums this over all 25 opposing pairs:
+        </p>
+        <div class="math">
+            $$\mathbf{a}^\top M \mathbf{b} = \sum_{i \in A} \sum_{j \in B} M_{ij}.$$
+        </div>
+        <p>
+            Because \(M\) is antisymmetric (\(M_{ij} = -M_{ji}\)), an advantage of \(i\) over \(j\) is automatically the same-sized disadvantage of \(j\) against \(i\). Even so, \(M\) does not have to be symmetric in strength: \(i\) can hard-counter \(j\) while \(j\) does little to \(i\). A symmetric form couldn't express "\(i\) counters \(j\)" at all, because it is unchanged when the teams are swapped.
         </p>
         <p>
-				Data is stored in a <b>Parquet</b> (think the name is something like that) file.
+            With \(k = 2\), \(M\) has rank at most \(2k = 4\). The model learns \(n(1 + 2k) \approx 635\) numbers instead of thousands of separate pair effects.
         </p>
 
-        <pre>for I in range 10:</pre>
-
-        <h2>Challenges</h2>
-        <ul>
-			<li>Enhance dataset size for better generalization.</li>
-        </ul>
-
-        <h2>Private GitHub Repository</h2>
+        <h2>Built-in symmetry</h2>
         <p>
-            This project is currently private on GitHub. If you're interested in discussing the methodology
-            or potential collaboration, please feel free to reach out.
+            Swapping the teams sends \(\mathbf{x} \to -\mathbf{x}\) and \(\mathbf{a} \leftrightarrow \mathbf{b}\). Both terms change sign, \(\mathbf{b}^\top M \mathbf{a} = -\mathbf{a}^\top M \mathbf{b}\), so
+        </p>
+        <div class="math">
+            $$s(\mathbf{b}, \mathbf{a}) = -s(\mathbf{a}, \mathbf{b}) \quad\Longrightarrow\quad P(\text{A wins}) + P(\text{B wins}) = 1 \text{ exactly}.$$
+        </div>
+        <p>
+            A perfectly even draft scores exactly 50%. The model deliberately has no intercept. One side of the map wins about 52% of pro games, but that comes from the map, not the draft, and the model is built so it can't see it. The training data is also mirror-augmented: every game is included a second time with the teams swapped.
         </p>
 
-        <h2>More Information</h2>
+        <h2>Training</h2>
         <p>
-            Contact me if you're interested in the details or would like to collaborate!
+            Hero strength drifts as the game is patched, so older games count for less. A game played \(\Delta_m\) patches ago gets weight
+        </p>
+        <div class="math">
+            $$\omega_m = 2^{-\Delta_m / h},$$
+        </div>
+        <p>
+            with a half-life of \(h = 10\) patches. The parameters minimise the weighted log loss plus an \(L_2\) penalty,
+        </p>
+        <div class="math">
+            $$\mathcal{L} = -\frac{1}{\sum_m \omega_m} \sum_m \omega_m \Big[ y_m \log p_m + (1 - y_m) \log (1 - p_m) \Big] + \lambda \left( \lVert \mathbf{w} \rVert^2 + \lVert T \rVert_F^2 + \lVert E \rVert_F^2 \right),$$
+        </div>
+        <p>
+            with \(\lambda = 10^{-3}\). The gradients are analytic and the optimiser is L-BFGS. Only professional matches are used, collected from the public OpenDota API, because hero strength in amateur games doesn't transfer to pro play.
+        </p>
+
+        <h3>Calibration</h3>
+        <p>
+            Afterwards a one-parameter Platt calibrator rescales the model's log-odds:
+        </p>
+        <div class="math">
+            $$p_{\text{cal}} = \sigma\!\left( \alpha \cdot \log \frac{p}{1 - p} \right).$$
+        </div>
+        <p>
+            It has a single slope \(\alpha\) and no offset, so the symmetry above is preserved. If \(\alpha = 1\), the model's confidence is the right size. If \(\alpha &lt; 1\), the model is overconfident.
+        </p>
+
+        <h2>Results</h2>
+        <p>
+            Fitted on 123,050 professional matches over 11 patches and scored by 5-fold cross-validation on the current patch (7,619 matches):
+        </p>
+        <div class="stats">
+            <div class="stat"><span class="value">54.9%</span><span class="label">accuracy (chance: 50%)</span></div>
+            <div class="stat"><span class="value">0.6849</span><span class="label">log loss (chance: ln 2 ≈ 0.6931)</span></div>
+            <div class="stat"><span class="value">0.9 pts</span><span class="label">calibration error</span></div>
+        </div>
+        <p>
+            The draft is worth about five points of accuracy over a coin flip. The effect is real but small, which is what you'd expect when most of a game is decided by the players.
+        </p>
+
+        <h2>Code</h2>
+        <p>
+            The repository is private for now. Feel free to reach out if you'd like to talk about the approach.
         </p>
     </div>
 
-    <footer class="footer">
-        <p>© 2025 Gavin Kerr | D2DraftNet</p>
+    <footer>
+        <p>© 2025 Gavin Kerr</p>
     </footer>
 
 </body>
