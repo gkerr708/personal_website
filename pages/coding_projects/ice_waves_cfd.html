@@ -40,6 +40,49 @@
             <li>For large waves the second harmonic falls from 38% in water to 2&ndash;3% under the ice, and stays below 10% across the range of steepnesses tested.</li>
         </ul>
 
+        <h2>The ice model</h2>
+        <p>
+            Sea ice is treated as a thin elastic plate floating on the water. It is modelled as a Kelvin&ndash;Voigt solid, a spring (Young's modulus <i>E</i>) and a dashpot (viscosity &mu;) in parallel, so the stress is &sigma; = &mu; &part;<sub>t</sub>&epsilon; + <i>E</i>&epsilon; and the strain-relaxation time is &tau; = &mu;/<i>E</i>. Bending the plate stores elastic energy and deforming it dissipates energy. In the water's surface condition the plate's bending stiffness <i>D</i> is replaced by <i>D</i>(1 + &tau; &part;<sub>t</sub>). Setting <i>D</i> = 0 gives back plain water, which is how the simulation is checked against the water-only dispersion relation first.
+        </p>
+
+        <h2>Waves under ice</h2>
+        <p>
+            For a small wave (steepness <i>ka</i> = 0.05) the ice raises the oscillation frequency from 2.5 to 4.0 in simulation units and damps the wave strongly: the decay rate rises from 0.003 in water to 0.25 under the ice. The fitted frequency is within 0.5% of the Kelvin&ndash;Voigt theory and the decay rate within 5%. Across a range of depths the frequency agrees with theory to about 1%, and the decay rate agrees over a factor of 100 in the stiffness <i>D</i>.
+        </p>
+        <figure>
+            <img src="../../assets/images/ice-waves/ice_linear.png" alt="Linear check of the ice plate: wave amplitude with and without ice, frequency against depth, and decay rate against plate stiffness" style="max-width:100%;">
+            <figcaption>
+                (a) The same wave in plain water and under ice: the ice oscillates faster and decays much faster. (b) Fitted frequency against <i>kh</i> (circles) and the Kelvin&ndash;Voigt theory (line). (c) Fitted decay rate against plate stiffness <i>D</i> (circles) and theory (line). The dotted line is plain water.
+            </figcaption>
+        </figure>
+
+        <h2>The ice suppresses nonlinearity</h2>
+        <p>
+            In plain water, nonlinear effects grow once the steepness passes <i>ka</i> &asymp; 0.2, and the second harmonic reaches about 38% of the wave. Under the ice the same set of steepnesses gives a second harmonic below 10% at every <i>ka</i>, and the decay rate hardly depends on amplitude for <i>ka</i> &le; 0.6. Linear theory therefore holds over a wider range of steepness under ice than in water. The simulations cannot yet say whether the ice does this through its stiffness, its damping or both. Separating the two needs a run with a purely elastic plate (&tau; = 0), which is left as future work.
+        </p>
+        <figure>
+            <img src="../../assets/images/ice-waves/amplitude_ice.png" alt="Amplitude sweep under ice: normalised amplitude, decay rate relative to theory, and second-harmonic content against steepness for ice and plain water" style="max-width:100%;">
+            <figcaption>
+                Amplitude sweep under the ice. (a) Normalised amplitude against time in wave periods. (b) Decay rate relative to linear theory against <i>ka</i>, with a &plusmn;5% band. (c) Second-harmonic content against <i>ka</i>, for ice and for plain water.
+            </figcaption>
+        </figure>
+
+        <h2>An overdamped cutoff</h2>
+        <p>
+            The Kelvin&ndash;Voigt plate predicts a wavenumber above which a wave no longer oscillates and only decays. For the plate used here the cutoff is at <i>k</i> &asymp; 17.5. In the periodic box the waves have <i>k</i> = 2&pi;<i>n</i>, so the <i>n</i> = 1 and 2 waves should oscillate and the <i>n</i> &ge; 3 waves should not. The <i>n</i> = 2 wave oscillates as predicted. The <i>n</i> = 3 wave decays monotonically at the finest grid. The <i>n</i> = 4 wave is smaller than a grid cell, so those runs are not usable.
+        </p>
+        <figure>
+            <img src="../../assets/images/ice-waves/overdamped.png" alt="Overdamped cutoff of the Kelvin-Voigt ice: theoretical oscillation frequency against wavenumber, and simulated amplitude for n=2 and n=3" style="max-width:100%;">
+            <figcaption>
+                (a) Theoretical oscillation frequency against <i>k</i> for plain water and ice, with the box modes marked. (b) Simulated amplitude under the ice for <i>n</i> = 2 and <i>n</i> = 3.
+            </figcaption>
+        </figure>
+
+        <h2>Limitations</h2>
+        <p>
+            The decay rate in plain water is about 4 times the viscous estimate and does not change with grid level, so it is not explained; only the frequency is a clean test of the free-water theory. The simulation uses standing waves in a periodic box, so only the discrete wavenumbers <i>k</i> = 2&pi;<i>n</i>/<i>L</i> can be tested. Making the plate model physical and comparing it with measured wave attenuation would need a longer domain with a travelling wave, plate inertia and added mass, and stiffness and relaxation time taken from real ice properties.
+        </p>
+
         <h2>Write-up</h2>
         <p>
             The full report, with the theory, grid convergence study, limitations and future work, is here:
