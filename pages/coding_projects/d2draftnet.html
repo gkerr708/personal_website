@@ -133,6 +133,47 @@
             The draft is worth about five points of accuracy over a coin flip. The effect is real but small, which is what you'd expect when most of a game is decided by the players.
         </p>
 
+        <h2>What the model learns: counters sit on circles</h2>
+        <p>
+            The matchup table \(M\) is a \(128\times128\) table of how much each hero counters each other hero, so it looks like 8,128 separate facts. It isn't. Anti-Mage into Medusa is +0.39 in the model's log-odds, about 10 percentage points of win probability and the biggest single counter in the game. Because \(M\) is built from attack and defence profiles and is antisymmetric, it splits into independent two-dimensional maps, which I call <b>planes</b>. On each plane every hero has a distance \(r\) from the centre and an angle \(\theta\), and the matchup between two heroes is
+        </p>
+        <div class="math">
+            $$M_{ij} = s\, r_i r_j \sin(\theta_j - \theta_i).$$
+        </div>
+        <p>
+            The rule is a picture. From any hero's point of view, the hero a quarter-turn ahead is the one it beats hardest, and the hero a quarter-turn behind is the one that beats it hardest. A single plane can hold a cycle like rock, paper, scissors, which a single ranking of heroes from best to worst never could. The split is not something the model is trained to do: every table of this kind separates into planes in exactly one way, so the themes are found, not imposed. The planes are ranked by weight. The numbers below are from a version trained on 6.2 million public games, on patch 7.42. Plane 1 carries 46% of all the counter structure and the first four planes carry 83%.
+        </p>
+
+        <h3>Plane 1: illusions against area damage</h3>
+        <p>
+            Heroes that fight with illusions, summons or copies of themselves cluster together: Phantom Lancer, Naga Siren, Meepo, Broodmother, Lycan and Spectre. Axe sits a quarter-turn behind them and beats most of them, Phantom Lancer, Naga Siren and Broodmother hardest. Timbersaw, Necrophos and Underlord, who deal steady damage over an area, sit behind Axe and beat him, and they beat the illusion heroes too.
+        </p>
+        <figure>
+            <img src="../../assets/images/d2draftnet/plane1.png" alt="Plane 1 of the counter table: illusion and summon heroes on the left, area-damage heroes on the right" style="max-width:100%;">
+            <figcaption>Plane 1 (46% of the counter structure). Each dot is a hero, with the labelled ones far from the centre. Each hero beats the ones a quarter-turn ahead of it.</figcaption>
+        </figure>
+
+        <h3>Plane 2: the mana-burn loop</h3>
+        <p>
+            This plane is about mana. Anti-Mage burns it, so he beats heroes who lean on it: Medusa, whose mana is her shield, and Phantom Lancer. A quarter-turn behind him sit durable melee heroes with little mana to burn (Huskar, Night Stalker, Omniknight, Troll Warlord and Ursa), and they beat him in a straight fight. The loop closes through Beastmaster: Anti-Mage beats Medusa, Medusa beats Beastmaster, Beastmaster beats Night Stalker, Huskar and Omniknight, and they beat Anti-Mage. Every link holds in the full matchup table, not only on this plane.
+        </p>
+        <figure>
+            <img src="../../assets/images/d2draftnet/plane2.png" alt="Plane 2 of the counter table: the mana-burn loop through Anti-Mage, Medusa and Beastmaster" style="max-width:100%;">
+            <figcaption>Plane 2 (16%): the mana-burn loop.</figcaption>
+        </figure>
+
+        <h2>Are the planes real?</h2>
+        <p>
+            Any model will find some planes even in pure noise, so I tested that directly. Random matrix theory, which began with Wigner's models of heavy atomic nuclei, says that in a table of pure noise the plane weights pile up below a sharp ceiling, and nothing from noise alone rises above it. For a table of this size the ceiling is about 22. I built a counter table straight from the games, with no model, and compared it with simulated worlds in which counters don't exist. The first planes stand far above the noise. Real effects grow like the square root of the number of games while the noise ceiling stays put, so weaker planes appear one at a time as data comes in: 2 planes are real with 50,000 games, 9 with 400,000 and 26 with all 6.2 million. The model keeps eight, the ones big enough to read.
+        </p>
+        <figure>
+            <img src="../../assets/images/d2draftnet/rmt.png" alt="Left: plane weights in real games against a simulated world with no counters, with the noise edge. Right: number of planes above the noise edge against the number of training games" style="max-width:100%;">
+            <figcaption>(a) Plane weights in real games against a simulated world with no counters. Everything above the dashed line is real. (b) More data reveals more planes.</figcaption>
+        </figure>
+        <p>
+            Forcing the matchups into themes costs nothing: a model that was allowed a free number for every pair of heroes predicts no better than one forced into eight planes.
+        </p>
+
         <h2>Code</h2>
         <p>
             The repository is private for now. Feel free to reach out if you'd like to talk about the approach.
