@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Surface Gravity Waves under a Viscoelastic Ice Sheet - Gavin Kerr</title>
+    <link rel="stylesheet" href="../../assets/css/styles.css">
+</head>
+<body>
+
+    <header>
+        <h1>Gravity Waves under Sea Ice</h1>
+        <p>A two-phase CFD test of the wave dispersion relation, with and without a viscoelastic ice cover</p>
+        <nav>
+            <a href="../../index.html">Home</a>
+            <a href="../projects.html">Projects</a>
+        </nav>
+    </header>
+
+    <div class="container">
+        <h2>The question</h2>
+        <p>
+            Does a two-phase Navier&ndash;Stokes simulation of small surface waves reproduce linear theory, and what happens to the waves when the surface is covered by sea ice? The simulations use the <a href="http://basilisk.fr" target="_blank">Basilisk</a> solver, with a volume-of-fluid interface between water and air.
+        </p>
+
+        <h2>Method</h2>
+        <ul>
+            <li>Standing waves in a periodic box, released from rest with a cosine surface.</li>
+            <li>The wave amplitude is measured by projecting the interface onto the wave mode, then fitted with a decaying cosine to get the frequency &omega; and the damping rate &gamma;.</li>
+            <li>The ice is a thin floating plate with Kelvin&ndash;Voigt behaviour: bending stiffness plus viscous damping, added as a pressure on the water surface.</li>
+            <li>Analysis is in Python.</li>
+        </ul>
+
+        <h2>Results</h2>
+        <ul>
+            <li>In plain water the simulation reproduces &omega;&sup2; = <i>gk</i> tanh <i>kh</i> to about 1% from shallow to deep water.</li>
+            <li>The decay rate in water is about 4 times the viscous estimate 2&nu;<i>k</i>&sup2; and does not change with grid resolution. This is unexplained.</li>
+            <li>With the ice cover, the simulation agrees with theory to about 1% in &omega; and 5% in &gamma;.</li>
+            <li>For large waves the second harmonic falls from 38% in water to 2&ndash;3% under the ice, and stays below 10% across the range of steepnesses tested.</li>
+        </ul>
+
+        <h2>Write-up</h2>
+        <p>
+            The full report, with the theory, grid convergence study, limitations and future work, is here:
+            <a href="../../assets/docs/ice-waves-report.pdf" target="_blank">Surface Gravity Waves under a Viscoelastic Ice Sheet in Two-Phase CFD (PDF, 7 pages)</a>.
+        </p>
+        <p>
+            Code: <a href="https://github.com/gkerr708/sea-ice-dispersion" target="_blank">github.com/gkerr708/sea-ice-dispersion</a>.
+        </p>
+    </div>
+
+    <footer>
+        <p>&copy; 2025 Gavin Kerr</p>
+    </footer>
+
+</body>
+</html>
